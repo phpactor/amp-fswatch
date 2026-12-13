@@ -43,9 +43,16 @@ class PatternWatcherProcess implements WatcherProcess
     {
         return \Amp\call(function () {
             while (null !== $file = yield $this->process->wait()) {
-                foreach ($this->includePatterns as $pattern) {
-                    if (false === $this->matcher->matches($file->path(), $pattern)) {
-                        continue 2;
+                if ($this->includePatterns !== []) {
+                    $included = false;
+                    foreach ($this->includePatterns as $pattern) {
+                        if ($this->matcher->matches($file->path(), $pattern)) {
+                            $included = true;
+                            break;
+                        }
+                    }
+                    if (!$included) {
+                        continue;
                     }
                 }
 
